@@ -176,7 +176,8 @@ class NameParserTest(unittest.TestCase):
         for check, expect in [('abc', 'a'), ('ABC', 'A'), (' abc', 'a'),
                               ('\\abc', 'a'), ('{a} bc', 'b'),
                               ('{\\`a}bc', 'a'), ('{\\aa}bc', 'å'),
-                              ('{\\a}bc', 'a')]:
+                              ('{\\a}bc', ''), ('{\\v{S}}bc', 'S'),
+                              ('{\\v{s}}bc', 's'), ('{\\relax D}e', 'D')]:
             self.assertEqual(p._first_char(check), expect)
 
     def test_and(self):
@@ -221,7 +222,13 @@ class NameParserTest(unittest.TestCase):
             ('Jean Baptiste Poquelin',  'Jean Baptiste', '', 'Poquelin'),
             ('Jean Baptiste-Poquelin',  'Jean', '', 'Baptiste-Poquelin'),
             ('Jean Baptiste~Poquelin',  'Jean Baptiste', '', 'Poquelin'),
-            ('Jean-baptiste Poquelin',  'Jean', 'baptiste', 'Poquelin'))
+            ('Jean-baptiste Poquelin',  'Jean', 'baptiste', 'Poquelin'),
+            ("{\\v{S}}t{\\v{e}}p{\\'a}n Rou{\\v{c}}ka",
+             "{\\v{S}}t{\\v{e}}p{\\'a}n", '', 'Rou{\\v{c}}ka'),
+            ('Jean {\\v{S}}t Fontaine',  'Jean {\\v{S}}t', '', 'Fontaine'),
+            ('Jean {\\v{s}}t Fontaine',  'Jean', '{\\v{s}}t', 'Fontaine'),
+            ('Jean {\\relax D}e Fontaine', 'Jean {\\relax D}e', '', 'Fontaine'),
+            ('Jean {\\a}bc Fontaine',    'Jean {\\a}bc', '', 'Fontaine'))
 
     def test_von_last_first(self):
         self.__test_names(

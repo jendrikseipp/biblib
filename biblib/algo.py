@@ -68,14 +68,21 @@ class NameParser:
                 # Special character
                 pos += 1
                 m = re.compile(r'\\[a-zA-Z]+').match(data, pos)
-                if m and m.group() in _CONTROL_SEQS:
-                    # Known bibtex control sequence
-                    return _CONTROL_SEQS[m.group()]
+                if m:
+                    if m.group() in _CONTROL_SEQS:
+                        # Known bibtex control sequence
+                        return _CONTROL_SEQS[m.group()]
+                    # Skip unknown control sequences like bibtex does,
+                    # e.g., the first character of {\v{S}} is S, not v.
+                    pos = m.end()
                 # Scan for the first alphabetic character
                 while pos < len(data) and depths[pos]:
                     if data[pos].isalpha():
                         return data[pos]
                     pos += 1
+                # Like bibtex, ignore the rest of the token after a
+                # special character without letters.
+                return ''
             elif data[pos] == '{':
                 # Skip brace group
                 while pos < len(data) and depths[pos]:
